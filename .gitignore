@@ -1,0 +1,22 @@
+node_modules/
+dist/
+.next/
+out/
+coverage/
+
+.env
+.env.local
+.env.*.local
+
+*.log
+.DS_Store
+
+server/src/generated/prisma/
+
+# AI agent tooling artifacts (not part of the app)
+.claude/
+.windsurf/
+.agents/
+skills-lock.json
+CLAUDE.md
+AGENTS.md

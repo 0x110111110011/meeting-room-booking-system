@@ -1,0 +1,38 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Roles {
+  ADMIN
+  OWNER
+  USER
+}
+
+model User {
+  id       Int       @id @default(autoincrement())
+  name     String    @unique
+  password String
+  role     Roles     @default(USER)
+  bookings Booking[]
+
+  @@map("users")
+}
+
+model Booking {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  startTime DateTime
+  endTime   DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([startTime, endTime])
+  @@map("bookings")
+}
