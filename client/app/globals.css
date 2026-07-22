@@ -27,3 +27,27 @@ body {
 ::selection {
   background: rgba(99, 102, 241, 0.25);
 }
+
+/* react-day-picker theming to match the app's indigo accent */
+.rdp-themed {
+  --rdp-accent-color: #4f46e5;
+  --rdp-accent-background-color: #eef2ff;
+  --rdp-today-color: #4f46e5;
+  --rdp-day-width: 2.25rem;
+  --rdp-day-height: 2.25rem;
+  --rdp-day_button-width: 2.25rem;
+  --rdp-day_button-height: 2.25rem;
+  font-size: 0.875rem;
+}
+
+.dark .rdp-themed {
+  --rdp-accent-color: #818cf8;
+  --rdp-accent-background-color: rgba(67, 56, 202, 0.35);
+  --rdp-today-color: #a5b4fc;
+}
+
+.rdp-themed .rdp-selected .rdp-day_button {
+  background: linear-gradient(to bottom right, #6366f1, #8b5cf6);
+  border: none;
+  color: #fff;
+}
