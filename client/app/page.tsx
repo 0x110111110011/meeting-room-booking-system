@@ -9,6 +9,8 @@ import { RequireAuth } from "@/components/require-auth";
 import { ErrorAlert, SuccessAlert } from "@/components/alert";
 import { RoleBadge } from "@/components/role-badge";
 import { Avatar } from "@/components/avatar";
+import { DateTimeField } from "@/components/datetime-field";
+import { CardListSkeleton, Skeleton } from "@/components/skeleton";
 
 function fmtTime(iso: string) {
   return new Date(iso).toLocaleTimeString(undefined, {
@@ -36,12 +38,10 @@ function duration(startIso: string, endIso: string) {
   return [h ? `${h}h` : null, m ? `${m}m` : null].filter(Boolean).join(" ");
 }
 
-const inputCls =
-  "rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm transition-shadow focus:border-indigo-400 focus:outline-none focus:ring-4 focus:ring-indigo-100 dark:border-zinc-700 dark:bg-zinc-900 dark:focus:border-indigo-600 dark:focus:ring-indigo-950 dark:[color-scheme:dark]";
-
 function BookingsPage() {
   const { user } = useAuth();
   const [bookings, setBookings] = useState<Booking[]>([]);
+  const [loading, setLoading] = useState(true);
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -53,7 +53,8 @@ function BookingsPage() {
       .then((data) => setBookings(data))
       .catch((e: unknown) =>
         setError(e instanceof Error ? e.message : "Failed to load bookings"),
-      );
+      )
+      .finally(() => setLoading(false));
   }, []);
 
   useEffect(() => {
@@ -78,6 +79,24 @@ function BookingsPage() {
     e.preventDefault();
     setError(null);
     setSuccess(null);
+
+    if (!start && !end) {
+      setError("Please choose a start and end time for your booking.");
+      return;
+    }
+    if (!start) {
+      setError("Please choose a start time.");
+      return;
+    }
+    if (!end) {
+      setError("Please choose an end time.");
+      return;
+    }
+    if (new Date(start).getTime() >= new Date(end).getTime()) {
+      setError("The start time must be before the end time.");
+      return;
+    }
+
     setBusy(true);
     try {
       // datetime-local values are local time; convert to UTC ISO for the API
@@ -125,6 +144,7 @@ function BookingsPage() {
 
       <form
         onSubmit={createBooking}
+        noValidate
         className="rounded-2xl border border-zinc-200/70 bg-white/80 p-5 shadow-sm backdrop-blur dark:border-zinc-800/70 dark:bg-zinc-900/70"
       >
         <p className="mb-4 flex items-center gap-2 text-sm font-semibold">
@@ -132,30 +152,8 @@ function BookingsPage() {
           New reservation
         </p>
         <div className="flex flex-wrap items-end gap-3">
-          <div>
-            <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-              From
-            </label>
-            <input
-              type="datetime-local"
-              value={start}
-              onChange={(e) => setStart(e.target.value)}
-              required
-              className={inputCls}
-            />
-          </div>
-          <div>
-            <label className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-              To
-            </label>
-            <input
-              type="datetime-local"
-              value={end}
-              onChange={(e) => setEnd(e.target.value)}
-              required
-              className={inputCls}
-            />
-          </div>
+          <DateTimeField label="From" value={start} onChange={setStart} />
+          <DateTimeField label="To" value={end} onChange={setEnd} />
           <button
             type="submit"
             disabled={busy}
@@ -171,11 +169,16 @@ function BookingsPage() {
           )}
         </div>
         <p className="mt-3 text-xs text-zinc-400 dark:text-zinc-500">
-          Times are in your local timezone.
+          Times are in your local timezone. Click a field to open the picker.
         </p>
       </form>
 
-      {bookings.length === 0 ? (
+      {loading ? (
+        <div className="space-y-3">
+          <Skeleton className="h-5 w-56 rounded-lg" />
+          <CardListSkeleton rows={3} />
+        </div>
+      ) : bookings.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-zinc-300 bg-white/50 p-12 text-center dark:border-zinc-700 dark:bg-zinc-900/40">
           <CalendarDays className="mx-auto h-10 w-10 text-zinc-300 dark:text-zinc-600" />
           <p className="mt-3 font-semibold text-zinc-600 dark:text-zinc-300">

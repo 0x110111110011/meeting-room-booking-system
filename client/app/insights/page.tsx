@@ -8,6 +8,7 @@ import { RequireAuth } from "@/components/require-auth";
 import { ErrorAlert } from "@/components/alert";
 import { RoleBadge } from "@/components/role-badge";
 import { Avatar } from "@/components/avatar";
+import { CardListSkeleton, Skeleton } from "@/components/skeleton";
 
 function fmt(iso: string) {
   return new Date(iso).toLocaleString(undefined, {
@@ -47,6 +48,7 @@ function StatCard({
 function InsightsPage() {
   const [grouped, setGrouped] = useState<GroupedBookings[]>([]);
   const [summary, setSummary] = useState<Summary | null>(null);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -60,7 +62,8 @@ function InsightsPage() {
       })
       .catch((e: unknown) =>
         setError(e instanceof Error ? e.message : "Failed to load insights"),
-      );
+      )
+      .finally(() => setLoading(false));
   }, []);
 
   const totalMinutes =
@@ -84,6 +87,17 @@ function InsightsPage() {
       </div>
 
       <ErrorAlert message={error} />
+
+      {loading && (
+        <>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Skeleton className="h-32" />
+            <Skeleton className="h-32" />
+            <Skeleton className="h-32" />
+          </div>
+          <CardListSkeleton rows={3} />
+        </>
+      )}
 
       {summary && (
         <>

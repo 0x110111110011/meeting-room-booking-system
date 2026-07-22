@@ -33,6 +33,20 @@ export default function LoginPage() {
 
   async function doLogin(n: string, p: string) {
     setError(null);
+
+    if (!n.trim() && !p) {
+      setError("Please enter your name and password.");
+      return;
+    }
+    if (!n.trim()) {
+      setError("Please enter your name.");
+      return;
+    }
+    if (!p) {
+      setError("Please enter your password.");
+      return;
+    }
+
     setSubmitting(true);
     try {
       await login(n, p);
@@ -63,6 +77,7 @@ export default function LoginPage() {
           e.preventDefault();
           void doLogin(name, password);
         }}
+        noValidate
         className="space-y-4 rounded-2xl border border-zinc-200/70 bg-white/80 p-6 shadow-xl shadow-zinc-200/40 backdrop-blur dark:border-zinc-800/70 dark:bg-zinc-900/70 dark:shadow-black/40"
       >
         <ErrorAlert message={error} />

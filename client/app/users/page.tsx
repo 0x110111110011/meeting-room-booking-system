@@ -9,6 +9,7 @@ import { RequireAuth } from "@/components/require-auth";
 import { ErrorAlert, SuccessAlert } from "@/components/alert";
 import { RoleBadge } from "@/components/role-badge";
 import { Avatar } from "@/components/avatar";
+import { CardListSkeleton } from "@/components/skeleton";
 
 const ROLES: Role[] = ["USER", "OWNER", "ADMIN"];
 
@@ -18,6 +19,7 @@ const inputCls =
 function UsersPage() {
   const { user: me } = useAuth();
   const [users, setUsers] = useState<User[]>([]);
+  const [loading, setLoading] = useState(true);
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState<Role>("USER");
@@ -30,7 +32,8 @@ function UsersPage() {
       .then((data) => setUsers(data))
       .catch((e: unknown) =>
         setError(e instanceof Error ? e.message : "Failed to load users"),
-      );
+      )
+      .finally(() => setLoading(false));
   }, []);
 
   useEffect(() => {
@@ -45,6 +48,20 @@ function UsersPage() {
   async function createUser(e: React.FormEvent) {
     e.preventDefault();
     clearAlerts();
+
+    if (!name.trim() && !password) {
+      setError("Please enter a name and password for the new user.");
+      return;
+    }
+    if (!name.trim()) {
+      setError("Please enter a name for the new user.");
+      return;
+    }
+    if (password.length < 6) {
+      setError("The password must be at least 6 characters long.");
+      return;
+    }
+
     setBusy(true);
     try {
       const created = await api<User>("/users", {
@@ -111,6 +128,7 @@ function UsersPage() {
 
       <form
         onSubmit={createUser}
+        noValidate
         className="rounded-2xl border border-zinc-200/70 bg-white/80 p-5 shadow-sm backdrop-blur dark:border-zinc-800/70 dark:bg-zinc-900/70"
       >
         <p className="mb-4 flex items-center gap-2 text-sm font-semibold">
@@ -170,8 +188,11 @@ function UsersPage() {
         </div>
       </form>
 
-      <div className="space-y-2">
-        {users.map((u) => {
+      {loading ? (
+        <CardListSkeleton rows={4} />
+      ) : (
+        <div className="space-y-2">
+          {users.map((u) => {
           const isSelf = u.id === me!.id;
           return (
             <div
@@ -222,8 +243,9 @@ function UsersPage() {
               )}
             </div>
           );
-        })}
-      </div>
+          })}
+        </div>
+      )}
     </div>
   );
 }

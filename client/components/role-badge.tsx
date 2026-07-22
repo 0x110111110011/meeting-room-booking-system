@@ -2,8 +2,8 @@ import type { Role } from "@/lib/types";
 
 const STYLES: Record<Role, { cls: string; dot: string }> = {
   ADMIN: {
-    cls: "bg-rose-50 text-rose-700 ring-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:ring-rose-900",
-    dot: "bg-rose-500",
+    cls: "bg-violet-50 text-violet-700 ring-violet-200 dark:bg-violet-950/50 dark:text-violet-300 dark:ring-violet-900",
+    dot: "bg-violet-500",
   },
   OWNER: {
     cls: "bg-amber-50 text-amber-700 ring-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:ring-amber-900",
